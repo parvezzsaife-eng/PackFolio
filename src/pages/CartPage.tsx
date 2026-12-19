@@ -13,7 +13,7 @@ import { Trash2, ShoppingBag, ArrowRight, ArrowLeft, MessageCircle } from "lucid
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function CartPage() {
-  const { items, updateQuantity, removeFromCart, clearCart, itemCount } = useCart();
+  const { items, updateQuantity, removeFromCart, clearCart } = useCart();
   
   const [formData, setFormData] = useState({
     name: "",
@@ -84,7 +84,7 @@ export default function CartPage() {
                         <img src={item.product.image.replace(/\.\w+$/, ".webp")} alt={item.product.name} className="w-full h-full object-cover mix-blend-multiply" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-foreground line-clamp-1">{item.product.name}</h3>
+                        <h3 className="font-bold text-foreground line-clamp-2">{item.product.name}</h3>
                         <p className="text-sm text-muted-foreground mt-1">Size: <span className="font-medium text-foreground">{item.selectedSize}</span></p>
                         <p className="text-xs text-primary mt-1 font-medium">{item.product.priceRange}</p>
                       </div>
@@ -95,16 +95,16 @@ export default function CartPage() {
                       <div className="flex items-center border border-border rounded-lg bg-background w-max">
                         <button 
                           aria-label="Decrease quantity" disabled={item.quantity <= item.product.moq} onClick={() => updateQuantity(item.id, Math.max(item.product.moq, item.quantity - item.product.moq))}
-                          className="px-3 py-2 text-muted-foreground hover:bg-secondary transition-colors"
+                          className="px-3 py-3 text-muted-foreground hover:bg-secondary transition-colors disabled:opacity-40"
                         >
                           -
                         </button>
-                        <span key={item.quantity} className="quantity-feedback w-14 text-center font-semibold text-sm">
-                          {item.quantity}
+                        <span key={item.quantity} className="quantity-feedback min-w-14 whitespace-nowrap text-center font-semibold text-sm">
+                          {item.quantity} {item.product.unit && (item.quantity === 1 ? "packet" : "packets")}
                         </span>
                         <button 
                           aria-label="Increase quantity" onClick={() => updateQuantity(item.id, item.quantity + item.product.moq)}
-                          className="px-3 py-2 text-muted-foreground hover:bg-secondary transition-colors"
+                          className="px-3 py-3 text-muted-foreground hover:bg-secondary transition-colors disabled:opacity-40"
                         >
                           +
                         </button>
@@ -144,8 +144,8 @@ export default function CartPage() {
               
               <div className="space-y-4 mb-6">
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Total Items</span>
-                  <span className="font-semibold text-foreground">{itemCount}</span>
+                  <span>Cart selections</span>
+                  <span className="font-semibold text-foreground">{items.length}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Estimated Total</span>

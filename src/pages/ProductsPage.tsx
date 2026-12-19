@@ -1,8 +1,9 @@
+import { MarketplaceBags } from "@/components/MarketplaceBags";
 import { useState, useMemo } from "react";
 import { Link, useRoute, useSearch, useLocation } from "wouter";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
-import { products, categories } from "@/data/products";
+import { catalogue as products, categories } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
 
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,7 @@ export default function ProductsPage() {
     return result;
   }, [query, categoryId, selectedTags, selectedSizes, selectedTypes]);
 
+  const standardProducts = filteredProducts.filter(product => !product.unit);
   const availableSizes = useMemo(() => {
     let baseProducts = products;
     if (categoryId) {
@@ -250,10 +252,11 @@ export default function ProductsPage() {
               </Sheet>
             </div>
 
+            <MarketplaceBags matches={filteredProducts} selectedSizes={selectedSizes} />
             {/* Product Grid */}
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredProducts.map(product => (
+                {standardProducts.map(product => (
                   <ProductCard key={product.id + selectedSizes.join(",")} product={product}
                     initialSize={selectedSizes.length === 1 ? selectedSizes[0] : undefined}/>
                 ))}

@@ -12,6 +12,7 @@ export type Product = {
   sizes: string[];
   type: string;
   thickness?: string;
+  unit?: "packets";
   moq: number;
   priceRange: string;
   description: string;
@@ -219,6 +220,26 @@ export const products: Product[] = [
     tags: ["essential", "tool"],
   }
 ];
+
+// Supplier dimensions in inches. One packet is the request step, not a confirmed sales minimum.
+function marketplaceBag(brand: string, type: string, sizes: string[], color: string, detail: string) {
+  const slug = brand.toLowerCase();
+  const product: Product = {
+    id: slug + "-courier-bag", name: brand + " Courier Bags", categoryId: "courier-bags",
+    sizes, type, description: type, moq: 1, unit: "packets",
+    priceRange: "Packet pricing and minimum on request",
+    image: BASE + "images/products/" + slug + ".webp", tags: [slug + "-sellers"],
+  };
+  return { brand, color, detail, product };
+}
+
+export const marketplaceBags = [
+  marketplaceBag("Meesho", "Opaque courier bag without POD", ["6.5x8","8x10","8x12","10x12","10x14","12x14","12.5x16","14x18","16x20","24x26"], "text-pink-700", "Open sealing flap"),
+  marketplaceBag("Amazon", "Courier bag without pocket", ["6x8","8x11","10x12","12x14","12.5x16","21x23"], "text-orange-700", "Front view"),
+  marketplaceBag("Flipkart", "Transparent courier bag", ["6.3x7.6","8.5x11","10x13","12.5x15","14x18","16x20","20x23"], "text-blue-700", "Packed example"),
+];
+
+export const catalogue = [...marketplaceBags.map(bag => bag.product), ...products];
 
 export function getProductById(id: string) {
   return products.find(p => p.id === id);

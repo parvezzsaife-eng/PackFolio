@@ -1,10 +1,10 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, Menu, X, ChevronRight, Phone, MessageCircle } from "lucide-react";
+import { ShoppingCart, Menu, X, ChevronRight, Phone, MessageCircle, Instagram } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { FloatingWhatsApp } from "./FloatingWhatsApp";
 import { config } from "@/config";
-import { Button } from "@/components/ui/button";
+
 
 function Header() {
   const [location] = useLocation();
@@ -48,12 +48,18 @@ function Header() {
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-4">
-            <Button asChild size="sm" className="bg-emerald-700 hover:bg-emerald-800 text-white border-none rounded-full px-4 h-9 lg:h-10 lg:px-5 text-sm lg:text-[15px] font-semibold hidden sm:flex items-center gap-2">
-              <a href={`https://wa.me/91${config.WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="w-4 h-4" /> WhatsApp
-              </a>
-            </Button>
+          <div className="flex items-center gap-1.5 sm:gap-3">
+            <a href="https://www.instagram.com/packfolio.in/" target="_blank" rel="noopener noreferrer"
+              aria-label="Instagram @packfolio.in (opens in a new tab)"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-orange-600 via-pink-700 to-purple-700 text-white transition-shadow hover:shadow-md">
+              <Instagram className="w-5 h-5" aria-hidden="true" />
+            </a>
+            <a href={`https://wa.me/91${config.WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"
+              aria-label="WhatsApp (opens in a new tab)"
+              className="inline-flex items-center justify-center gap-2 h-10 w-10 sm:w-auto sm:px-4 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-[15px] font-semibold transition-colors">
+              <MessageCircle className="w-5 h-5 sm:w-4 sm:h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </a>
             <Link aria-label={itemCount ? `Cart, ${itemCount} ${itemCount === 1 ? "selection" : "selections"}` : "Cart"} href="/cart" className="relative group p-2">
               <ShoppingCart className="w-6 h-6 text-foreground group-hover:text-primary transition-colors" />
               {itemCount > 0 && (
@@ -162,6 +168,14 @@ function Footer() {
                   <span>{config.EMAIL}</span>
                 </a>
               </li>
+              <li>
+                <a href="https://www.instagram.com/packfolio.in/" target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors">
+                  <Instagram className="w-5 h-5" aria-hidden="true" />
+                  <span className="sr-only">Instagram </span>@packfolio.in
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -170,7 +184,8 @@ function Footer() {
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between text-sm">
           <p>&copy; {new Date().getFullYear()} {config.COMPANY_NAME}. All rights reserved.</p>
           <p className="mt-2 md:mt-0 flex items-center gap-1">
-            Made with <span className="text-red-500">♥</span> for eCommerce Sellers
+            Made by <a href="https://seereenai.vercel.app/" target="_blank" rel="noopener noreferrer"
+              className="font-semibold text-white hover:underline underline-offset-4">seereen<span className="text-orange-300">AI</span></a>
           </p>
         </div>
       </div>

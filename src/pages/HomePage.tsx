@@ -1,3 +1,4 @@
+import { SellerGuide, SellerTestimonials } from "@/components/SellerSections";
 import { Link } from "wouter";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
@@ -69,6 +70,7 @@ export default function HomePage() {
             </div>)}
         </div>
       </div>
+      <SellerGuide />
       <section className="max-w-7xl mx-auto px-5 lg:px-8 py-14">
         <div className="flex justify-between items-center mb-7 gap-4">
           <h2 className="font-display text-3xl font-bold text-primary">Shop by category</h2>
@@ -119,57 +121,6 @@ export default function HomePage() {
             <span className="text-2xl font-bold font-display text-blue-600">FLIPKART</span>
             <span className="text-2xl font-bold font-display text-pink-700">MEESHO</span>
             <span className="text-2xl font-bold font-display text-purple-600">MYNTRA</span>
-          </div>
-        </div>
-      </section>
-
-      {/* SELLER SECTIONS */}
-      <section className="py-16 bg-secondary/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold font-display mb-4">Tailored for Your Marketplace</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">Compare packaging options against your platform’s current seller requirements.</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="bg-white rounded-3xl border border-orange-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group flex flex-col">
-              <div className="w-full h-56 overflow-hidden relative">
-                <img loading="lazy" src={`${import.meta.env.BASE_URL}images/amazon_packaging.jpg`} alt="Amazon Packaging" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              </div>
-              <div className="p-8 relative z-10 flex-grow flex flex-col bg-white">
-                <h3 className="text-2xl font-bold text-orange-700 mb-4 font-display">Packaging for Amazon Sellers</h3>
-                <p className="text-muted-foreground mb-8 flex-grow">Compare courier bags, 4x6 shipping labels and corrugated boxes for Amazon orders.</p>
-                <Button asChild variant="outline" className="border-orange-200 text-orange-700 hover:bg-orange-50 hover:text-orange-700 w-fit">
-                  <Link href="/products?tag=amazon-sellers">Shop Now <ArrowRight className="ml-2 w-4 h-4" /></Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-3xl border border-blue-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group flex flex-col">
-              <div className="w-full h-56 overflow-hidden relative">
-                <img loading="lazy" src={`${import.meta.env.BASE_URL}images/flipkart_packaging.jpg`} alt="Flipkart Packaging" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              </div>
-              <div className="p-8 relative z-10 flex-grow flex flex-col bg-white">
-                <h3 className="text-2xl font-bold text-blue-600 mb-4 font-display">Packaging for Flipkart Sellers</h3>
-                <p className="text-muted-foreground mb-8 flex-grow">Explore poly bubble mailers, corrugated boxes and BOPP tapes for Flipkart orders.</p>
-                <Button asChild variant="outline" className="border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700 w-fit">
-                  <Link href="/products?tag=flipkart-sellers">Shop Now <ArrowRight className="ml-2 w-4 h-4" /></Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-3xl border border-pink-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group flex flex-col">
-              <div className="w-full h-56 overflow-hidden relative">
-                <img loading="lazy" src={`${import.meta.env.BASE_URL}images/meesho_packaging.jpg`} alt="Meesho Packaging" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              </div>
-              <div className="p-8 relative z-10 flex-grow flex flex-col bg-white">
-                <h3 className="text-2xl font-bold text-pink-700 mb-4 font-display">Packaging for Meesho Sellers</h3>
-                <p className="text-muted-foreground mb-8 flex-grow">Cost-effective plain courier bags and tapes designed for Meesho sellers shipping fashion and lifestyle products.</p>
-                <Button asChild variant="outline" className="border-pink-200 text-pink-700 hover:bg-pink-50 hover:text-pink-700 w-fit">
-                  <Link href="/products?tag=meesho-sellers">Shop Now <ArrowRight className="ml-2 w-4 h-4" /></Link>
-                </Button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -249,6 +200,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <SellerTestimonials />
 
       {/* FAQ SECTION */}
       <section id="faq" className="py-24 bg-background">

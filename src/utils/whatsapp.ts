@@ -9,6 +9,18 @@ export interface OrderDetails {
   notes?: string;
 }
 
+export function orderLine(item: Pick<CartItem, "product" | "selectedSize" | "quantity">) {
+  const { product, selectedSize, quantity } = item;
+  const unit = product.unit && quantity === 1 ? "packet" : sellingUnit(product);
+  return [
+    product.name,
+    ...(product.unit ? ["Type: " + product.type] : []),
+    "Size: " + selectedSize + (product.unit ? " inches" : ""),
+    "Quantity: " + quantity + " " + unit,
+    "Ref ID: " + product.id,
+  ].join("\n   ");
+}
+
 export function generateWhatsAppOrderUrl(items: CartItem[], details: OrderDetails): string {
   let message = `Hello ${config.COMPANY_NAME}, Please quote the following items:\n\n`;
   message += `*Customer Details*\n`;
@@ -18,10 +30,7 @@ export function generateWhatsAppOrderUrl(items: CartItem[], details: OrderDetail
 
   message += `*Order Items*\n`;
   items.forEach((item, index) => {
-    message += `${index + 1}. ${item.product.name}\n`;
-    message += `   Size: ${item.selectedSize}\n`;
-    message += `   Quantity: ${item.quantity} ${sellingUnit(item.product)}\n`;
-    message += `   Ref ID: ${item.product.id}\n\n`;
+    message += `${index + 1}. ${orderLine(item)}\n\n`;
   });
 
   if (details.notes) {

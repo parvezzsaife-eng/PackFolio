@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { products, type Product } from '@/data/products';
+import { catalogue as products, type Product } from '@/data/products';
 
 export interface CartItem {
   id: string; // unique id for cart item (product.id + size)
