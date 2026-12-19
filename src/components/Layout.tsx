@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, Menu, X, Package, ShieldCheck, ChevronRight, Phone, MessageCircle, Instagram, Linkedin, Facebook } from "lucide-react";
+import { ShoppingCart, Menu, X, ShieldCheck, ChevronRight, Phone, MessageCircle, Instagram, Linkedin, Facebook } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { FloatingWhatsApp } from "./FloatingWhatsApp";
@@ -26,13 +26,11 @@ function Header() {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 bg-primary text-primary-foreground rounded-xl flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
-              <Package className="w-6 h-6" />
-            </div>
-            <div>
-              <span className="text-2xl font-display font-bold text-primary tracking-tight">Pack<span className="text-accent">Folio</span></span>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold -mt-1 hidden sm:block">B2B Packaging</p>
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}PackFolio_logo.png`}
+              alt="PackFolio"
+              className="h-12 w-auto object-contain group-hover:scale-105 transition-transform"
+            />
           </Link>
 
           {/* Desktop Nav */}
@@ -122,10 +120,11 @@ function Footer() {
 
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-primary rounded flex items-center justify-center">
-                <Package className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-2xl font-display font-bold text-white tracking-tight">Pack<span className="text-accent">Folio</span></span>
+              <img
+                src={`${import.meta.env.BASE_URL}PackFolio_logo.png`}
+                alt="PackFolio"
+                className="h-16 w-auto object-contain"
+              />
             </Link>
             <p className="text-sm leading-relaxed max-w-xs">
               {config.COMPANY_TAGLINE}. We provide premium B2B packaging solutions tailored for eCommerce sellers.
