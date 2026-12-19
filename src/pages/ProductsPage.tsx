@@ -1,10 +1,10 @@
 import { useState, useMemo } from "react";
-import { Link, useRoute } from "wouter";
+import { Link, useRoute, useSearch, useLocation } from "wouter";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
 import { products, categories } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
 import { Filter, SlidersHorizontal, PackageOpen } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -13,11 +13,21 @@ export default function ProductsPage() {
   const [match, params] = useRoute("/products/:categoryId");
   const categoryId = match ? params.categoryId : null;
 
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [, navigate] = useLocation();
+  const paramsQuery = new URLSearchParams(useSearch());
+  const [query, setQuery] = useState("");
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   
-  const allTags = ["amazon-sellers", "flipkart-sellers", "meesho-sellers", "eco-friendly", "heavy-duty"];
+  const allTags = ["amazon-sellers", "flipkart-sellers", "meesho-sellers", "heavy-duty"];
+
+  const selectedTags = paramsQuery.getAll("tag").filter(tag => allTags.includes(tag));
+  const setSelectedTags = (update: (prev: string[]) => string[]) => {
+    const tags = update(selectedTags);
+    paramsQuery.delete("tag");
+    tags.forEach(tag => paramsQuery.append("tag", tag));
+    navigate(window.location.pathname + (paramsQuery.size ? "?" + paramsQuery : ""));
+  };
 
   const toggleTag = (tag: string) => {
     setSelectedTags(prev => 
@@ -38,16 +48,20 @@ export default function ProductsPage() {
   };
 
   const clearAllFilters = () => {
-    setSelectedTags([]);
+    setQuery("");
     setSelectedSizes([]);
     setSelectedTypes([]);
-    window.history.pushState({}, '', '/products');
+    navigate("/products");
   };
 
-  const hasActiveFilters = selectedTags.length > 0 || selectedSizes.length > 0 || selectedTypes.length > 0;
+  const hasActiveFilters = query.length > 0 || selectedTags.length > 0 || selectedSizes.length > 0 || selectedTypes.length > 0;
 
   const filteredProducts = useMemo(() => {
-    let result = products;
+    const terms = query.toLowerCase().trim().split(/\s+/);
+    let result = products.filter(p => {
+      const text = [p.name, p.type, p.categoryId.replaceAll("-", " "), ...p.sizes, ...p.tags].join(" ").toLowerCase();
+      return terms.every(term => text.includes(term));
+    });
     
     // Filter by Category
     if (categoryId) {
@@ -70,7 +84,7 @@ export default function ProductsPage() {
     }
     
     return result;
-  }, [categoryId, selectedTags, selectedSizes, selectedTypes]);
+  }, [query, categoryId, selectedTags, selectedSizes, selectedTypes]);
 
   const availableSizes = useMemo(() => {
     let baseProducts = products;
@@ -88,17 +102,17 @@ export default function ProductsPage() {
       baseProducts = baseProducts.filter(p => p.categoryId === categoryId);
     }
     const types = new Set<string>();
-    baseProducts.forEach(p => types.add(p.type));
+    baseProducts.forEach(p => p.id !== "cb-eco-03" && types.add(p.type));
     return Array.from(types);
   }, [categoryId]);
 
   const activeCategory = categoryId ? categories.find(c => c.id === categoryId) : null;
   const pageTitle = activeCategory ? `${activeCategory.name} | PackFolio` : "All Packaging Products | PackFolio";
 
-  const FiltersContent = () => (
+  const renderFilters = () => (
     <div className="space-y-8">
       {hasActiveFilters && (
-        <Button variant="outline" className="w-full text-red-500 hover:text-red-600 hover:bg-red-50" onClick={clearAllFilters}>
+        <Button variant="outline" className="w-full text-red-700 hover:text-red-800 hover:bg-red-50" onClick={clearAllFilters}>
           Clear All Filters
         </Button>
       )}
@@ -128,14 +142,14 @@ export default function ProductsPage() {
         <h3 className="font-semibold mb-4 text-foreground">Filter by Use Case</h3>
         <div className="flex flex-wrap gap-2">
           {allTags.map(tag => (
-            <Badge 
+            <Button type="button" size="sm"
               key={tag}
-              variant={selectedTags.includes(tag) ? "default" : "outline"}
-              className={`cursor-pointer ${selectedTags.includes(tag) ? 'bg-primary' : 'hover:bg-secondary'}`}
+              aria-pressed={selectedTags.includes(tag)} variant={selectedTags.includes(tag) ? "default" : "outline"}
+              className={`cursor-pointer rounded-full whitespace-normal h-auto py-2 ${selectedTags.includes(tag) ? 'bg-primary' : 'hover:bg-secondary'}`}
               onClick={() => toggleTag(tag)}
             >
               {tag.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
-            </Badge>
+            </Button>
           ))}
         </div>
       </div>
@@ -145,14 +159,14 @@ export default function ProductsPage() {
           <h3 className="font-semibold mb-4 text-foreground">Filter by Size</h3>
           <div className="flex flex-wrap gap-2">
             {availableSizes.map(size => (
-              <Badge 
+              <Button type="button" size="sm"
                 key={size}
-                variant={selectedSizes.includes(size) ? "default" : "outline"}
-                className={`cursor-pointer ${selectedSizes.includes(size) ? 'bg-primary' : 'hover:bg-secondary'}`}
+                aria-pressed={selectedSizes.includes(size)} variant={selectedSizes.includes(size) ? "default" : "outline"}
+                className={`cursor-pointer rounded-full whitespace-normal h-auto py-2 ${selectedSizes.includes(size) ? 'bg-primary' : 'hover:bg-secondary'}`}
                 onClick={() => toggleSize(size)}
               >
                 {size}
-              </Badge>
+              </Button>
             ))}
           </div>
         </div>
@@ -163,14 +177,14 @@ export default function ProductsPage() {
           <h3 className="font-semibold mb-4 text-foreground">Filter by Type</h3>
           <div className="flex flex-wrap gap-2">
             {availableTypes.map(type => (
-              <Badge 
+              <Button type="button" size="sm"
                 key={type}
-                variant={selectedTypes.includes(type) ? "default" : "outline"}
-                className={`cursor-pointer ${selectedTypes.includes(type) ? 'bg-primary' : 'hover:bg-secondary'}`}
+                aria-pressed={selectedTypes.includes(type)} variant={selectedTypes.includes(type) ? "default" : "outline"}
+                className={`cursor-pointer rounded-full whitespace-normal h-auto py-2 ${selectedTypes.includes(type) ? 'bg-primary' : 'hover:bg-secondary'}`}
                 onClick={() => toggleType(type)}
               >
                 {type}
-              </Badge>
+              </Button>
             ))}
           </div>
         </div>
@@ -189,7 +203,7 @@ export default function ProductsPage() {
           </h1>
           <p className="text-muted-foreground max-w-2xl">
             {activeCategory 
-              ? activeCategory.description 
+              ? activeCategory.id === "courier-bags" ? "Mailing bags for shipping orders" : activeCategory.description
               : "Browse our complete catalog of premium B2B packaging materials."}
           </p>
         </div>
@@ -200,19 +214,21 @@ export default function ProductsPage() {
           
           {/* Desktop Sidebar Filters */}
           <aside className="hidden lg:block w-64 flex-shrink-0">
-            <div className="sticky top-32">
+            <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-3">
               <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
                 <div className="flex items-center gap-2 text-lg font-display font-bold">
                   <SlidersHorizontal className="w-5 h-5" /> Filters
                 </div>
                 <span className="text-xs text-muted-foreground font-medium bg-secondary px-2 py-1 rounded-full">{filteredProducts.length}</span>
               </div>
-              <FiltersContent />
+              {renderFilters()}
             </div>
           </aside>
 
           {/* Main Content Area */}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
+            <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by product, size or marketplace" aria-label="Search products" className="w-full border bg-white rounded-xl px-4 h-12 mb-5"/>
+            {selectedTags.map(tag => <Button key={tag} className="mb-4 mr-2" onClick={() => toggleTag(tag)}>{tag.replaceAll("-", " ")} ×</Button>)}
             {/* Mobile Filter Button */}
             <div className="lg:hidden mb-6 flex justify-between items-center">
               <p className="text-sm text-muted-foreground font-medium">
@@ -225,11 +241,11 @@ export default function ProductsPage() {
                     <Filter className="w-4 h-4" /> Filters
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-[300px] sm:w-[400px]">
+                <SheetContent side="left" className="overflow-y-auto w-[300px] sm:w-[400px]">
                   <SheetHeader className="mb-6">
                     <SheetTitle>Filters</SheetTitle>
                   </SheetHeader>
-                  <FiltersContent />
+                  {renderFilters()}
                 </SheetContent>
               </Sheet>
             </div>
@@ -238,7 +254,8 @@ export default function ProductsPage() {
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredProducts.map(product => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id + selectedSizes.join(",")} product={product}
+                    initialSize={selectedSizes.length === 1 ? selectedSizes[0] : undefined}/>
                 ))}
               </div>
             ) : (

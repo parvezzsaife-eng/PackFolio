@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, Menu, X, ShieldCheck, ChevronRight, Phone, MessageCircle, Instagram, Linkedin, Facebook } from "lucide-react";
+import { ShoppingCart, Menu, X, ChevronRight, Phone, MessageCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { FloatingWhatsApp } from "./FloatingWhatsApp";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 
 function Header() {
   const [location] = useLocation();
-  const { itemCount } = useCart();
+  const { items: { length: itemCount }, itemCount: totalUnits } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -20,7 +20,7 @@ function Header() {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 py-4 shadow-sm">
+    <header onKeyDown={event => { if (event.key === "Escape") setMobileMenuOpen(false); }} className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 py-4 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
 
@@ -29,17 +29,17 @@ function Header() {
             <img
               src={`${import.meta.env.BASE_URL}PackFolio_logo.png`}
               alt="PackFolio"
-              className="h-12 w-auto object-contain group-hover:scale-105 transition-transform"
+              className="h-12 lg:h-14 w-auto object-contain group-hover:scale-105 transition-transform"
             />
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-7">
             {navLinks.map(link => (
               <Link
                 key={link.label}
                 href={link.path}
-                className={`text-sm font-medium transition-colors hover:text-primary ${location === link.path ? "text-primary font-semibold" : "text-gray-600"
+                className={`text-base font-medium transition-colors hover:text-primary ${(location === link.path || location.startsWith(link.path + "/")) ? "text-orange-700 font-semibold" : "text-gray-600"
                   }`}
               >
                 {link.label}
@@ -49,22 +49,22 @@ function Header() {
 
           {/* Actions */}
           <div className="flex items-center gap-4">
-            <Button asChild size="sm" className="bg-[#25D366] hover:bg-[#1ebd5a] text-white border-none rounded-full px-4 h-9 text-sm font-semibold hidden sm:flex items-center gap-2">
-              <a href={`https://wa.me/${config.WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
+            <Button asChild size="sm" className="bg-emerald-700 hover:bg-emerald-800 text-white border-none rounded-full px-4 h-9 lg:h-10 lg:px-5 text-sm lg:text-[15px] font-semibold hidden sm:flex items-center gap-2">
+              <a href={`https://wa.me/91${config.WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="w-4 h-4" /> WhatsApp
               </a>
             </Button>
-            <Link href="/cart" className="relative group p-2">
+            <Link aria-label={itemCount ? `Cart, ${itemCount} ${itemCount === 1 ? "selection" : "selections"}` : "Cart"} href="/cart" className="relative group p-2">
               <ShoppingCart className="w-6 h-6 text-foreground group-hover:text-primary transition-colors" />
               {itemCount > 0 && (
-                <span className="absolute top-0 right-0 bg-accent text-accent-foreground text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center animate-in zoom-in shadow-md">
+                <span key={totalUnits} className="quantity-feedback absolute top-0 right-0 bg-accent text-accent-foreground text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-md">
                   {itemCount > 99 ? "99+" : itemCount}
                 </span>
               )}
             </Link>
 
             <button
-              className="md:hidden p-2"
+              aria-label="Toggle navigation" aria-expanded={mobileMenuOpen} className="lg:hidden p-2"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -75,7 +75,7 @@ function Header() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="absolute top-full left-0 right-0 bg-background border-b border-border shadow-lg p-4 md:hidden flex flex-col gap-4 animate-in slide-in-from-top-2">
+        <div className="absolute top-full left-0 right-0 max-h-[calc(100dvh-5rem)] overflow-auto bg-background border-b border-border shadow-lg p-4 lg:hidden flex flex-col gap-4 animate-in slide-in-from-top-2">
           {navLinks.map(link => (
             <Link
               key={link.label}
@@ -97,25 +97,6 @@ function Footer() {
   return (
     <footer className="bg-foreground text-background/80 pt-16 pb-8 border-t border-border/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 pt-2">
-          <h3 className="text-white font-semibold mb-4 text-lg">Our Location</h3>
-          <div className="rounded-2xl overflow-hidden border border-white/10" style={{ height: "220px" }}>
-            <iframe
-              title="PackFolio Location - Meerut, UP"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d224345.83923192776!2d77.06889754101563!3d28.52728034322222!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390c6563462da9ef%3A0xb82b58df18dea30f!2sMeerut%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1710000000000!5m2!1sen!2sin"
-              width="100%"
-              height="220"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-            {/* Map API key: config.GOOGLE_MAPS_API_KEY */}
-          </div>
-          <p className="text-sm mt-3 text-background/60 flex items-center gap-2">
-            <span>📍</span> Meerut, Uttar Pradesh, India
-          </p>
-        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
 
           <div className="space-y-4">
@@ -129,25 +110,7 @@ function Footer() {
             <p className="text-sm leading-relaxed max-w-xs">
               {config.COMPANY_TAGLINE}. We provide premium B2B packaging solutions tailored for eCommerce sellers.
             </p>
-            <div className="flex items-center gap-2 text-sm bg-white/5 p-3 rounded-lg border border-white/10 mt-8 w-fit max-w-full">
-              <ShieldCheck className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-              <a href="https://euphoriapackaging.in/" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
-                <span className="font-medium text-white">{config.AUTHORIZED_VENDOR}</span>
-              </a>
-            </div>
-
-            {/* Social Media Links */}
-            <div className="flex items-center gap-4 mt-8">
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary hover:text-white transition-all text-white/70" aria-label="Instagram">
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary hover:text-white transition-all text-white/70" aria-label="LinkedIn">
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary hover:text-white transition-all text-white/70" aria-label="Facebook">
-                <Facebook className="w-5 h-5" />
-              </a>
-            </div>
+            <a className="inline-block mt-5 underline" href="https://www.google.com/maps/search/?api=1&query=Meerut%2C+Uttar+Pradesh" target="_blank" rel="noopener noreferrer">View Meerut on Google Maps (new tab)</a>
           </div>
 
           <div>
@@ -164,10 +127,12 @@ function Footer() {
           <div>
             <h4 className="text-white font-semibold mb-4">Company</h4>
             <ul className="space-y-2">
-              <li><Link href="/#about" className="hover:text-white transition-colors">About Us</Link></li>
+              <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
               <li><Link href="/#faq" className="hover:text-white transition-colors">FAQ</Link></li>
-              <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
+              <li><Link href="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link></li>
               <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/cookies" className="hover:text-white">Cookies &amp; Storage Settings</Link></li>
+              <li><Link href="/refunds" className="hover:text-white">Refunds &amp; Cancellations</Link></li>
             </ul>
           </div>
 
@@ -176,14 +141,14 @@ function Footer() {
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <div className="p-2 bg-white/10 rounded-full mt-1">
-                <Link href={`tel:+91${config.WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                <a aria-label="Call PackFolio" href={`tel:+91${config.WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
                   <Phone className="w-4 h-4 text-white" />
-                  </Link>
+                  </a>
                 </div>
                 <div>
-                  <Link href={`tel:+91${config.WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                  <a aria-label="Call PackFolio" href={`tel:+91${config.WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
                     +91 {config.WHATSAPP_NUMBER}
-                  </Link>
+                  </a>
                   <p className="text-xs">{config.WORKING_HOURS}</p>
                 </div>
               </li>
@@ -193,9 +158,9 @@ function Footer() {
               </li>
               <li className="flex gap-2">
                 <span className="font-semibold text-white">Email:</span>
-                <Link href={`mailto:${config.EMAIL}`} className="hover:text-white transition-colors">
+                <a href={`mailto:${config.EMAIL}`} className="hover:text-white transition-colors">
                   <span>{config.EMAIL}</span>
-                </Link>
+                </a>
               </li>
             </ul>
           </div>
@@ -214,14 +179,16 @@ function Footer() {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const [path] = useLocation();
   return (
     <div className="flex flex-col min-h-screen">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[70] focus:p-4 focus:bg-white">Skip to content</a>
       <Header />
-      <main className="flex-grow pt-24">
+      <main id="main" tabIndex={-1} className="flex-grow pt-20 lg:pt-[5.5rem]">
         {children}
       </main>
       <Footer />
-      <FloatingWhatsApp />
+      {path !== "/cart" && !/^\/products\/[^/]+\/[^/]+/.test(path) && <FloatingWhatsApp />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
+import { InquiryConsent } from "@/components/PrivacyControls";
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -21,19 +21,19 @@ import {
 const customizationTypes = [
   {
     title: "Custom Printed Courier Bags",
-    image: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?q=80&w=2670&auto=format&fit=crop",
+    image: "/images/products/courier-bag-pod.webp",
     desc: "Premium POD and plain poly bags with your high-resolution logo and brand colors.",
-    features: ["Single or multi-color print", "Tamper-proof seal", "Custom sizes available"]
+    features: ["Single or multi-color print", "Sealing options", "Custom sizes available"]
   },
   {
     title: "Branded Corrugated Boxes",
-    image: "https://images.unsplash.com/photo-1595246140625-573b715d11dc?q=80&w=2670&auto=format&fit=crop",
+    image: "/images/products/box-3ply.webp",
     desc: "Sturdy 3-ply and 5-ply boxes customized to fit your products perfectly.",
-    features: ["Full surface printing", "Eco-friendly material", "Heavy-duty protection"]
+    features: ["Full surface printing", "Material selection", "Heavy-duty protection"]
   },
   {
     title: "Logo Printed BOPP Tapes",
-    image: "https://images.unsplash.com/photo-1606166325613-2be2f0687192?q=80&w=2670&auto=format&fit=crop",
+    image: "/images/products/tape-bopp.webp",
     desc: "Reinforced packing tapes that turn every shipment into a branding opportunity.",
     features: ["High-tack adhesive", "Anti-tamper security", "Vibrant logo printing"]
   }
@@ -53,22 +53,21 @@ const steps = [
   { 
     icon: Settings, 
     title: "3. Manufacturing", 
-    desc: "State-of-the-art printing and production at our partner facilities." 
+    desc: "Confirm printing requirements and production timelines."
   },
   { 
     icon: Truck, 
     title: "4. Quality Dispatch", 
-    desc: "Rigorous QC followed by fast delivery from Meerut to your location." 
+    desc: "Confirm dispatch and delivery arrangements from Meerut."
   }
 ];
 
-function generateCustomWhatsAppUrl(form: { name: string; phone: string; product: string; details: string }) {
+function generateCustomWhatsAppUrl(form: { name: string; product: string; details: string }) {
   const lines = [
     `Hello ${config.COMPANY_NAME}, I'm interested in *Custom Branded Packaging*:`,
     ``,
     `*Client Details*`,
-    `Name: ${form.name}`,
-    `WhatsApp: ${form.phone}`,
+    form.name.trim() ? `Name: ${form.name.trim()}` : "",
     ``,
     `*Requirement*`,
     `Packaging Type: ${form.product}`,
@@ -76,18 +75,18 @@ function generateCustomWhatsAppUrl(form: { name: string; phone: string; product:
     ``,
     `Please share the process, timeline, and pricing for this custom order.`,
   ].filter(Boolean);
-  return `https://wa.me/${config.WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+  return `https://wa.me/91${config.WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 export default function CustomPackagingPage() {
-  const [form, setForm] = useState({ name: "", phone: "", product: "", details: "" });
+  const [form, setForm] = useState({ name: "", product: "", details: "" });
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.phone || !form.product) return;
+    if (!form.product) return;
     setSubmitted(true);
-    window.open(generateCustomWhatsAppUrl(form), "_blank");
+    window.open(generateCustomWhatsAppUrl(form), "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -101,29 +100,26 @@ export default function CustomPackagingPage() {
       <section className="relative min-h-[60vh] flex items-center overflow-hidden bg-slate-950">
         <div className="absolute inset-0 z-0">
           <img 
-            src="https://images.unsplash.com/photo-1620916566391-30bfe8f30097?q=80&w=2574&auto=format&fit=crop" 
-            alt="Custom Packaging Mockups" 
+            src="/images/showcase.webp"
+            alt=""
             className="w-full h-full object-cover opacity-30 mix-blend-overlay"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/40 to-background z-10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950 z-10" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 py-20">
           <div className="max-w-3xl">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
+            <div
             >
               <div className="inline-flex items-center gap-2 bg-accent/20 border border-accent/30 rounded-full px-4 py-1.5 mb-6 backdrop-blur-sm">
-                <Palette className="w-4 h-4 text-accent" />
+                <Palette className="w-4 h-4 text-orange-300" />
                 <p className="text-xs font-bold tracking-widest uppercase text-accent-foreground">
                   Branding Solutions
                 </p>
               </div>
               <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-6">
                 Your Brand,<br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-200">
+                <span className="text-orange-300">
                   On Every Delivery
                 </span>
               </h1>
@@ -131,14 +127,14 @@ export default function CustomPackagingPage() {
                 Transform every shipment into a powerful marketing tool. High-quality custom printed courier bags, boxes, and tapes tailored for your business.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl h-14 px-8 shadow-xl shadow-primary/20">
+                <Button asChild size="lg" className="bg-orange-300 hover:bg-orange-200 text-slate-950 font-bold rounded-xl h-14 px-8 shadow-xl shadow-primary/20">
                   <a href="#inquiry-form">Get a Custom Quote <ArrowRight className="ml-2 w-5 h-5" /></a>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="bg-white/5 border-white/10 text-white hover:bg-white/10 rounded-xl h-14 px-8 backdrop-blur-sm">
+                <Button asChild variant="outline" size="lg" className="bg-slate-950/60 border-white/60 text-white hover:text-white hover:bg-slate-950 rounded-xl h-14 px-8 backdrop-blur-sm">
                   <a href="#how-it-works">See Our Process</a>
                 </Button>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
@@ -153,17 +149,13 @@ export default function CustomPackagingPage() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { icon: ShieldCheck, title: "Boost Professionalism", desc: "Instantly build trust with customers through premium, branded presentation." },
+              { icon: ShieldCheck, title: "Boost Professionalism", desc: "Present your brand consistently across shipments." },
               { icon: Layers, title: "Brand Recognition", desc: "Turn every person in the logistics chain into a potential customer." },
-              { icon: Package, title: "Perfect Fit", desc: "Reduce shipping costs and damages with custom-sized containers." },
-              { icon: Palette, title: "Eco-Friendly Options", desc: "Print with sustainable inks on recycled materials for conscious brands." }
+              { icon: Package, title: "Perfect Fit", desc: "Choose dimensions that suit the items you ship." },
+              { icon: Palette, title: "Material Options", desc: "Ask for material specifications and supporting documentation." }
             ].map((item, i) => (
-              <motion.div 
+              <div
                 key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
                 className="p-8 rounded-3xl bg-secondary/30 border border-border/50 hover:border-primary/30 transition-colors group"
               >
                 <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
@@ -171,7 +163,7 @@ export default function CustomPackagingPage() {
                 </div>
                 <h4 className="text-xl font-bold mb-3">{item.title}</h4>
                 <p className="text-muted-foreground leading-relaxed italic">{item.desc}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -187,17 +179,14 @@ export default function CustomPackagingPage() {
 
           <div className="grid lg:grid-cols-3 gap-10">
             {customizationTypes.map((type, i) => (
-              <motion.div 
+              <div
                 key={i}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
                 className="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-200 group"
               >
                 <div className="aspect-[4/3] overflow-hidden">
                   <img 
                     src={type.image} 
-                    alt={type.title} 
+                    alt=""
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
                   />
                 </div>
@@ -213,7 +202,7 @@ export default function CustomPackagingPage() {
                     ))}
                   </ul>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -253,72 +242,59 @@ export default function CustomPackagingPage() {
               <div>
                 <h3 className="text-3xl font-bold mb-6">Request Your Custom Quote</h3>
                 <p className="text-primary-foreground/80 mb-8">
-                  Fill out the form and our design consultants will get in touch on WhatsApp within 2 hours.
+                  Prepare your requirements and send them to us on WhatsApp.
                 </p>
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-accent" />
-                    <span>Free Digital Proofs</span>
+                    <CheckCircle2 className="w-5 h-5 text-orange-300" />
+                    <span>Discuss digital proofs</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-accent" />
-                    <span>No MOQ Requirements</span>
+                    <CheckCircle2 className="w-5 h-5 text-orange-300" />
+                    <span>Check minimum quantities</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-accent" />
+                    <CheckCircle2 className="w-5 h-5 text-orange-300" />
                     <span>Pan-India Shipping</span>
                   </div>
                 </div>
               </div>
               <div className="p-6 bg-white/10 rounded-2xl border border-white/10 backdrop-blur-sm">
                 <p className="text-sm font-medium mb-1">Need immediate help?</p>
-                <a href={`https://wa.me/${config.WHATSAPP_NUMBER}`} className="font-bold underline decoration-accent underline-offset-4">Chat with us on WhatsApp</a>
+                <a href={`https://wa.me/91${config.WHATSAPP_NUMBER}`} className="font-bold underline decoration-accent underline-offset-4">Chat with us on WhatsApp</a>
               </div>
             </div>
 
-            <div className="p-12">
+            <div className="p-5 sm:p-12">
               {submitted ? (
                 <div className="text-center py-10 h-full flex flex-col justify-center">
                   <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 className="w-10 h-10 text-green-600" />
                   </div>
-                  <h3 className="text-2xl font-bold mb-3">WhatsApp Ready!</h3>
+                  <h3 className="text-2xl font-bold mb-3">Review your draft</h3>
                   <p className="text-muted-foreground mb-8">
                     Your custom packaging request has been prepared. Please click 'Send' in WhatsApp.
                   </p>
-                  <Button onClick={() => setSubmitted(false)} variant="outline" className="rounded-xl">Submit Another Request</Button>
+                  <Button onClick={() => setSubmitted(false)} variant="outline" className="rounded-xl">Edit request</Button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
-                    <label className="text-sm font-semibold block mb-2">Full Name</label>
-                    <input 
-                      type="text" 
-                      required
+                    <label htmlFor="inquiry-name" className="text-sm font-semibold block mb-2">Name (optional)</label>
+                      <input id="inquiry-name" type="text" autoComplete="name" maxLength={80}
                       placeholder="Enter your name"
                       value={form.name}
                       onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                      className="w-full bg-secondary/50 border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                      className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
                     />
                   </div>
+
                   <div>
-                    <label className="text-sm font-semibold block mb-2">WhatsApp Number</label>
-                    <input 
-                      type="tel" 
-                      required
-                      placeholder="e.g. 9876543210"
-                      value={form.phone}
-                      onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
-                      className="w-full bg-secondary/50 border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-semibold block mb-2">I'm interested in...</label>
-                    <select 
-                      required
+                    <label htmlFor="inquiry-product" className="text-sm font-semibold block mb-2">Packaging type *</label>
+                      <select id="inquiry-product" required
                       value={form.product}
                       onChange={e => setForm(f => ({ ...f, product: e.target.value }))}
-                      className="w-full bg-secondary/50 border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all appearance-none"
+                      className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
                     >
                       <option value="">Select product category</option>
                       <option value="Custom Printed Courier Bags">Custom Printed Courier Bags</option>
@@ -328,18 +304,18 @@ export default function CustomPackagingPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-semibold block mb-2">Customization Details</label>
-                    <textarea 
-                      rows={4}
+                    <label htmlFor="inquiry-details" className="text-sm font-semibold block mb-2">Customization Details</label>
+                      <textarea id="inquiry-details" maxLength={500} rows={4}
                       placeholder="Size, colors, approximate quantity, etc."
                       value={form.details}
                       onChange={e => setForm(f => ({ ...f, details: e.target.value }))}
-                      className="w-full bg-secondary/50 border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all resize-none"
+                      className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all resize-none"
                     />
                   </div>
-                  <Button type="submit" size="lg" className="w-full rounded-xl h-14 bg-[#25D366] hover:bg-[#1ebd5a] text-white font-bold border-none shadow-lg shadow-green-500/20">
+                  <InquiryConsent />
+                    <Button type="submit" size="lg" className="w-full px-3 rounded-xl h-14 bg-emerald-700 hover:bg-emerald-800 text-white font-bold border-none shadow-lg shadow-green-500/20">
                     <MessageCircle className="w-5 h-5 mr-2" />
-                    Request Quote on WhatsApp
+                    Review quote request in WhatsApp
                   </Button>
                 </form>
               )}

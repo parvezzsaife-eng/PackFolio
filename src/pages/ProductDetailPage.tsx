@@ -1,18 +1,24 @@
 import { useState } from "react";
-import { useRoute } from "wouter";
+import { Link, useRoute } from "wouter";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
 import { getProductById, getProductsByCategory, categories } from "@/data/products";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
 import { ProductCard } from "@/components/ProductCard";
-import { generateBulkInquiryUrl } from "@/utils/whatsapp";
+import { sellingUnit } from "@/utils/order";
+import { config } from "@/config";
 import { Package, ShieldCheck, Truck, ChevronLeft, Minus, Plus, ShoppingCart } from "lucide-react";
 import NotFound from "./not-found";
 
 export default function ProductDetailPage() {
+  const [match, params] = useRoute("/products/:categoryId/:productId");
+  return <ProductDetails key={params?.productId}/>;
+}
+
+function ProductDetails() {
   const [match, params] = useRoute("/products/:categoryId/:productId");
   const product = match ? getProductById(params.productId) : null;
   
@@ -26,6 +32,8 @@ export default function ProductDetailPage() {
     return <NotFound />;
   }
 
+  const validQuantity = Number.isSafeInteger(quantity) && quantity >= product.moq;
+
   // Related products
   const relatedProducts = getProductsByCategory(product.categoryId)
     .filter(p => p.id !== product.id)
@@ -34,10 +42,10 @@ export default function ProductDetailPage() {
   const activeCategory = categories.find(c => c.id === product.categoryId);
 
   const handleAddToCart = () => {
-    if (quantity < product.moq) {
+    if (!validQuantity) {
       toast({
         title: "Minimum Order Quantity not met",
-        description: `The MOQ for this product is ${product.moq} pieces.`,
+        description: `The MOQ for this product is ${product.moq} ${sellingUnit(product)}.`,
         variant: "destructive"
       });
       return;
@@ -61,9 +69,9 @@ export default function ProductDetailPage() {
       
       <div className="bg-secondary/20 py-4 border-b border-border/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <button onClick={() => window.history.back()} className="flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+          <Link href={`/products/${product.categoryId}`} className="flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
             <ChevronLeft className="w-4 h-4 mr-1" /> Back to Products
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -73,22 +81,17 @@ export default function ProductDetailPage() {
           {/* Image Gallery (Simplified to single large image for now) */}
           <div className="bg-secondary/30 rounded-3xl overflow-hidden border border-border/50 aspect-square relative flex items-center justify-center p-8">
              <img 
-              src={product.image} 
+              src={product.image.replace(/\.\w+$/, ".webp")}
               alt={product.name}
               className="w-full h-full object-contain mix-blend-multiply"
             />
-            {product.tags.includes('bestseller') && (
-              <Badge className="absolute top-6 left-6 bg-accent text-white text-sm px-3 py-1">
-                Bestseller
-              </Badge>
-            )}
           </div>
 
           {/* Product Info */}
           <div className="flex flex-col">
             <div className="mb-2">
               <span className="text-xs font-bold tracking-widest uppercase text-primary bg-primary/10 px-3 py-1 rounded-full">
-                {product.type}
+                {product.id === "cb-eco-03" ? "Material verification required" : product.type}
               </span>
             </div>
             
@@ -101,7 +104,9 @@ export default function ProductDetailPage() {
             </div>
             
             <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-              {product.description}
+              {product.id === "cb-eco-03"
+                ? "Ask for current material specifications, disposal requirements and certification before ordering. Compostability has not been verified here."
+                : product.description.replace("Compatible with all major thermal printers.", "Check your printer model and roll dimensions before ordering.").replace("tamper-proof", "tamper-evident")}
             </p>
 
             {/* Selection Areas */}
@@ -116,7 +121,7 @@ export default function ProductDetailPage() {
                 <div className="flex flex-wrap gap-3">
                   {product.sizes.map(size => (
                     <button
-                      key={size}
+                      key={size} aria-pressed={selectedSize === size}
                       onClick={() => setSelectedSize(size)}
                       className={`px-4 py-2 rounded-xl border font-medium text-sm transition-all ${
                         selectedSize === size 
@@ -134,12 +139,12 @@ export default function ProductDetailPage() {
               <div>
                  <div className="flex justify-between items-center mb-3">
                   <h3 className="font-semibold text-foreground">Quantity</h3>
-                  <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-1 rounded">MOQ: {product.moq} pcs</span>
+                  <span className="text-xs font-medium text-amber-800 bg-amber-50 px-2 py-1 rounded">MOQ: {product.moq} {sellingUnit(product)}</span>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center border border-border rounded-xl bg-background overflow-hidden">
-                    <button 
-                      onClick={() => setQuantity(Math.max(product.moq, quantity - (quantity > 1000 ? 500 : 100)))}
+                    <button aria-label="Decrease quantity"
+                      onClick={() => setQuantity(Math.max(product.moq, quantity - product.moq))}
                       className="px-4 py-3 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                       disabled={quantity <= product.moq}
                     >
@@ -147,15 +152,14 @@ export default function ProductDetailPage() {
                     </button>
                     <input 
                       type="number" 
-                      value={quantity}
+                      min={product.moq} aria-label="Quantity" value={quantity || ""}
                       onChange={(e) => {
-                        const val = parseInt(e.target.value);
-                        if (!isNaN(val)) setQuantity(val);
+                        setQuantity(Number(e.target.value));
                       }}
                       className="w-20 text-center font-semibold text-lg focus:outline-none bg-transparent"
                     />
-                    <button 
-                      onClick={() => setQuantity(quantity + (quantity >= 1000 ? 500 : 100))}
+                    <button aria-label="Increase quantity"
+                      onClick={() => setQuantity(quantity + product.moq)}
                       className="px-4 py-3 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                     >
                       <Plus className="w-4 h-4" />
@@ -166,23 +170,25 @@ export default function ProductDetailPage() {
 
             </div>
 
+            {!validQuantity && <p role="alert" className="text-red-700">Enter a whole number of at least {product.moq}.</p>}
             {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-4 mb-10">
+            <div className="sticky bottom-0 sm:static bg-white py-2 z-10 flex flex-wrap gap-2 mb-10">
               <Button 
                 onClick={handleAddToCart} 
                 size="lg" 
-                className="flex-1 h-14 text-base rounded-xl shadow-lg shadow-primary/20"
+                className="flex-1 h-12 px-2 text-sm rounded-xl shadow-lg shadow-primary/20"
               >
                 <ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart
               </Button>
               <Button 
+                disabled={!validQuantity}
                 asChild
                 variant="outline" 
                 size="lg" 
-                className="flex-1 h-14 text-base rounded-xl border-2 hover:bg-secondary"
+                className="flex-1 h-12 px-2 text-sm rounded-xl border-2 hover:bg-secondary"
               >
-                <a href={generateBulkInquiryUrl()} target="_blank" rel="noopener noreferrer">
-                  Contact for Bulk Rate
+                <a href={!validQuantity ? undefined : `https://wa.me/91${config.WHATSAPP_NUMBER}?text=${encodeURIComponent(`Please quote ${product.name} (${product.id}), size ${selectedSize}, ${quantity} ${sellingUnit(product)} including dispatch details.`)}`} target="_blank" rel="noopener noreferrer">
+                  WhatsApp Quote
                 </a>
               </Button>
             </div>
@@ -199,8 +205,8 @@ export default function ProductDetailPage() {
               <div className="flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-accent mt-0.5" />
                 <div>
-                  <h4 className="font-semibold text-sm">Factory Direct</h4>
-                  <p className="text-xs text-muted-foreground">Authorized wholesale vendor</p>
+                  <h4 className="font-semibold text-sm">Wholesale Quotes</h4>
+                  <p className="text-xs text-muted-foreground">Ask about volume pricing</p>
                 </div>
               </div>
               {product.features && product.features.map((feat, idx) => (

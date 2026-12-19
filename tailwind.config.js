@@ -46,8 +46,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Inter', 'sans-serif'],
+        sans: ['Inter Variable', 'sans-serif'],
+        display: ['Inter Variable', 'sans-serif'],
       },
       fontSize: {
         xs: "0.75rem",

@@ -14,6 +14,7 @@ import CartPage from "@/pages/CartPage";
 import AboutPage from "@/pages/AboutPage";
 import BulkInquiryPage from "@/pages/BulkInquiryPage";
 import CustomPackagingPage from "@/pages/CustomPackagingPage";
+import { PolicyPage, policies } from "@/pages/PolicyPage";
 import NotFound from "@/pages/not-found";
 
 // Initialize empty query client (even if we don't fetch from backend, good to have if we expand)
@@ -30,6 +31,9 @@ function Router() {
       <Route path="/about" component={AboutPage} />
       <Route path="/bulk-inquiry" component={BulkInquiryPage} />
       <Route path="/custom-packaging" component={CustomPackagingPage} />
+      {policies.map(policy => <Route key={policy.path} path={policy.path}>
+        <PolicyPage policy={policy} />
+      </Route>)}
       <Route component={NotFound} />
     </Switch>
   );

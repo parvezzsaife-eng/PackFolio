@@ -1,3 +1,4 @@
+import { sellingUnit } from "./order";
 import { config } from "@/config";
 import type { CartItem } from "@/context/CartContext";
 
@@ -9,9 +10,9 @@ export interface OrderDetails {
 }
 
 export function generateWhatsAppOrderUrl(items: CartItem[], details: OrderDetails): string {
-  let message = `Hello ${config.COMPANY_NAME}, I want to place an order:\n\n`;
+  let message = `Hello ${config.COMPANY_NAME}, Please quote the following items:\n\n`;
   message += `*Customer Details*\n`;
-  message += `Name: ${details.name}\n`;
+  if (details.name.trim()) message += `Name: ${details.name}\n`;
   if (details.businessName) message += `Business: ${details.businessName}\n`;
   message += `City: ${details.city}\n\n`;
 
@@ -19,7 +20,7 @@ export function generateWhatsAppOrderUrl(items: CartItem[], details: OrderDetail
   items.forEach((item, index) => {
     message += `${index + 1}. ${item.product.name}\n`;
     message += `   Size: ${item.selectedSize}\n`;
-    message += `   Quantity: ${item.quantity}\n`;
+    message += `   Quantity: ${item.quantity} ${sellingUnit(item.product)}\n`;
     message += `   Ref ID: ${item.product.id}\n\n`;
   });
 
@@ -30,10 +31,10 @@ export function generateWhatsAppOrderUrl(items: CartItem[], details: OrderDetail
   message += `Please share the best price and delivery details.`;
 
   const encodedMessage = encodeURIComponent(message);
-  return `https://wa.me/${config.WHATSAPP_NUMBER}?text=${encodedMessage}`;
+  return `https://wa.me/91${config.WHATSAPP_NUMBER}?text=${encodedMessage}`;
 }
 
 export function generateBulkInquiryUrl(): string {
   const message = `Hello ${config.COMPANY_NAME}, I'm looking to place a bulk order for packaging materials. Can you please share your catalog and bulk pricing?`;
-  return `https://wa.me/${config.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/91${config.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }

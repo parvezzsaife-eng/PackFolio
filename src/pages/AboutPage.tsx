@@ -18,8 +18,8 @@ export default function AboutPage() {
       <section className="bg-primary text-primary-foreground py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full text-sm font-medium mb-6">
-            <ShieldCheck className="w-4 h-4 text-accent" />
-            {config.AUTHORIZED_VENDOR}
+            <ShieldCheck className="w-4 h-4 text-orange-300" />
+            B2B packaging supplier in Meerut
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-6">
             About PackFolio
@@ -27,26 +27,6 @@ export default function AboutPage() {
           <p className="text-xl text-primary-foreground/80 max-w-2xl mx-auto">
             Your trusted B2B packaging partner based in Meerut, Uttar Pradesh — serving eCommerce sellers across India since day one.
           </p>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="py-12 border-b border-border bg-secondary/20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {[
-              { icon: Users, value: "2,000+", label: "Sellers Trust Us" },
-              { icon: Package, value: "50+", label: "Products in Catalog" },
-              { icon: Award, value: "10+", label: "Years Experience" },
-              { icon: Star, value: "4.8★", label: "Average Rating" },
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={label}>
-                <Icon className="w-8 h-8 text-primary mx-auto mb-3" />
-                <p className="text-3xl font-bold text-foreground">{value}</p>
-                <p className="text-sm text-muted-foreground mt-1">{label}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -61,7 +41,7 @@ export default function AboutPage() {
                   PackFolio was founded with a single mission: to make high-quality, affordable packaging accessible to every eCommerce seller in India — not just the big players.
                 </p>
                 <p>
-                  As an <strong className="text-foreground">Authorized Vendor of Euphoria Packaging Pvt. Ltd.</strong>, we bring factory-direct pricing to sellers in Meerut and across North India. Whether you're shipping your first 100 orders on Meesho or scaling to 10,000 orders a month on Amazon, we have the packaging you need.
+                  We supply packaging to businesses in Meerut and across North India. Ask about sizes and quantities for your next shipment.
                 </p>
                 <p>
                   Based in Meerut, Uttar Pradesh, we understand the local eCommerce ecosystem and the specific needs of D2C and marketplace sellers. Our team is always one WhatsApp message away.
@@ -71,9 +51,9 @@ export default function AboutPage() {
             <div className="bg-secondary/30 rounded-3xl p-10 border border-border/50">
               <div className="space-y-6">
                 {[
-                  { icon: ShieldCheck, title: "Factory-Direct Quality", desc: "Sourced directly from Euphoria Packaging — no middlemen, no compromises." },
-                  { icon: Truck, title: "Fast Dispatch", desc: "Most orders processed and dispatched from Meerut within 24 hours." },
-                  { icon: Zap, title: "Wholesale Pricing", desc: "Competitive B2B rates with no massive MOQ requirements like direct factories." },
+                  { icon: ShieldCheck, title: "Packaging Options", desc: "Compare bags, boxes, mailers and tapes." },
+                  { icon: Truck, title: "Dispatch Planning", desc: "Confirm dispatch dates from Meerut with your quote." },
+                  { icon: Zap, title: "Wholesale Pricing", desc: "Ask about volume pricing and minimum quantities." },
                 ].map(({ icon: Icon, title, desc }) => (
                   <div key={title} className="flex gap-4">
                     <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -138,7 +118,7 @@ export default function AboutPage() {
           <div className="grid md:grid-cols-3 gap-8 mb-12">
             {[
               { icon: MapPin, label: "Location", value: config.COMPANY_LOCATION },
-              { icon: Phone, label: "WhatsApp", value: `+91 ${config.WHATSAPP_NUMBER.substring(2)}` },
+              { icon: Phone, label: "WhatsApp", value: `+91 ${config.WHATSAPP_NUMBER}` },
               { icon: Mail, label: "Email", value: config.EMAIL },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="bg-card rounded-2xl p-6 border border-border/50 text-center">
@@ -151,22 +131,8 @@ export default function AboutPage() {
             ))}
           </div>
 
-          {/* Map */}
-          <div className="rounded-2xl overflow-hidden border border-border/50 shadow-sm mb-8" style={{ height: "300px" }}>
-            <iframe
-              title="PackFolio Location - Meerut, UP"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d224345.83923192776!2d77.06889754101563!3d28.52728034322222!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390c6563462da9ef%3A0xb82b58df18dea30f!2sMeerut%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1710000000000!5m2!1sen!2sin"
-              width="100%"
-              height="300"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-
           <div className="text-center">
-            <Button asChild size="lg" className="bg-[#25D366] hover:bg-[#1ebd5a] text-white rounded-full h-14 px-10 text-base">
+            <Button asChild size="lg" className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-full h-14 px-10 text-base">
               <a href={generateBulkInquiryUrl()} target="_blank" rel="noopener noreferrer">
                 Chat with us on WhatsApp
               </a>

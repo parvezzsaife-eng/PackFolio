@@ -1,3 +1,4 @@
+import { CartPreference, InquiryConsent } from "@/components/PrivacyControls";
 import { useState } from "react";
 import { Link } from "wouter";
 import { SEO } from "@/components/SEO";
@@ -25,13 +26,13 @@ export default function CartPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const isFormValid = formData.name.trim() !== "" && formData.city.trim() !== "";
+  const isFormValid = formData.city.trim() !== "";
 
   const handleCheckout = () => {
     if (!isFormValid) return;
     
     const url = generateWhatsAppOrderUrl(items, formData);
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
     // We optionally could clearCart() here, but better to let user keep it until order is confirmed on WA.
   };
 
@@ -80,7 +81,7 @@ export default function CartPage() {
                     {/* Product Info */}
                     <div className="col-span-6 flex items-center gap-4 w-full">
                       <div className="w-20 h-20 bg-secondary/30 rounded-xl overflow-hidden flex-shrink-0 border border-border/50">
-                        <img src={item.product.image} alt={item.product.name} className="w-full h-full object-cover mix-blend-multiply" />
+                        <img src={item.product.image.replace(/\.\w+$/, ".webp")} alt={item.product.name} className="w-full h-full object-cover mix-blend-multiply" />
                       </div>
                       <div>
                         <h3 className="font-bold text-foreground line-clamp-1">{item.product.name}</h3>
@@ -93,16 +94,16 @@ export default function CartPage() {
                     <div className="col-span-3 w-full sm:w-auto flex justify-center">
                       <div className="flex items-center border border-border rounded-lg bg-background w-max">
                         <button 
-                          onClick={() => updateQuantity(item.id, item.quantity - (item.quantity > 1000 ? 500 : 100))}
+                          aria-label="Decrease quantity" disabled={item.quantity <= item.product.moq} onClick={() => updateQuantity(item.id, Math.max(item.product.moq, item.quantity - item.product.moq))}
                           className="px-3 py-2 text-muted-foreground hover:bg-secondary transition-colors"
                         >
                           -
                         </button>
-                        <span className="w-14 text-center font-semibold text-sm">
+                        <span key={item.quantity} className="quantity-feedback w-14 text-center font-semibold text-sm">
                           {item.quantity}
                         </span>
                         <button 
-                          onClick={() => updateQuantity(item.id, item.quantity + (item.quantity >= 1000 ? 500 : 100))}
+                          aria-label="Increase quantity" onClick={() => updateQuantity(item.id, item.quantity + item.product.moq)}
                           className="px-3 py-2 text-muted-foreground hover:bg-secondary transition-colors"
                         >
                           +
@@ -113,7 +114,7 @@ export default function CartPage() {
                     {/* Action */}
                     <div className="col-span-3 w-full sm:w-auto flex justify-end">
                       <button 
-                        onClick={() => removeFromCart(item.id)}
+                        aria-label={`Remove ${item.product.name} ${item.selectedSize}`} onClick={() => removeFromCart(item.id)}
                         className="text-muted-foreground hover:text-destructive transition-colors p-2 flex items-center gap-2 text-sm font-medium"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -156,25 +157,27 @@ export default function CartPage() {
                 <strong>Note:</strong> Since B2B pricing depends on total volume and transport location, we finalize the exact quote on WhatsApp.
               </div>
 
+              <CartPreference />
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button size="lg" className="w-full h-14 text-base rounded-xl bg-[#25D366] hover:bg-[#1ebd5a] text-white shadow-lg shadow-green-500/20 border-none group">
-                    <MessageCircle className="w-5 h-5 mr-2 group-hover:animate-pulse" /> Place Order on WhatsApp
+                  <Button size="lg" className="w-full min-h-14 px-2 whitespace-normal text-sm rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-lg shadow-green-500/20 border-none group">
+                    <MessageCircle className="w-5 h-5 mr-2 group-hover:animate-pulse" /> Request WhatsApp Quote
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-[425px] max-h-[90dvh] overflow-y-auto">
                   <DialogHeader>
-                    <DialogTitle className="text-2xl font-display font-bold text-primary">Almost there!</DialogTitle>
+                    <DialogTitle className="text-2xl font-display font-bold text-primary">Request a quote</DialogTitle>
                     <DialogDescription className="text-base">
-                      Please provide your details so we can generate a quote for transport.
+                      Enter your delivery city and state to request transport pricing. Only the location and consent are required.
                     </DialogDescription>
                   </DialogHeader>
                   
+                  <form onSubmit={event => { event.preventDefault(); handleCheckout(); }}>
                   <div className="grid gap-4 py-4">
                     <div className="grid gap-2">
-                      <Label htmlFor="name">Full Name <span className="text-destructive">*</span></Label>
+                      <Label htmlFor="name">Name (optional)</Label>
                       <Input 
-                        id="name" 
+                        id="name" maxLength={80}
                         name="name" 
                         placeholder="John Doe" 
                         value={formData.name}
@@ -185,7 +188,7 @@ export default function CartPage() {
                     <div className="grid gap-2">
                       <Label htmlFor="businessName">Business/Store Name (Optional)</Label>
                       <Input 
-                        id="businessName" 
+                        id="businessName" maxLength={100}
                         name="businessName" 
                         placeholder="e.g. Trends Fashion" 
                         value={formData.businessName}
@@ -196,7 +199,7 @@ export default function CartPage() {
                     <div className="grid gap-2">
                       <Label htmlFor="city">Delivery City & State <span className="text-destructive">*</span></Label>
                       <Input 
-                        id="city" 
+                        id="city" required pattern=".*\S.*" maxLength={100}
                         name="city" 
                         placeholder="e.g. New Delhi, Delhi" 
                         value={formData.city}
@@ -207,7 +210,7 @@ export default function CartPage() {
                     <div className="grid gap-2">
                       <Label htmlFor="notes">Additional Notes</Label>
                       <Textarea 
-                        id="notes" 
+                        id="notes" maxLength={500}
                         name="notes" 
                         placeholder="Any specific requirement like custom print inquiry..." 
                         value={formData.notes}
@@ -217,13 +220,14 @@ export default function CartPage() {
                     </div>
                   </div>
                   
-                  <Button 
-                    onClick={handleCheckout} 
-                    disabled={!isFormValid}
-                    className="w-full h-14 text-base bg-[#25D366] hover:bg-[#1ebd5a] text-white"
+                  <InquiryConsent />
+                  <p className="mt-2 text-sm"><a className="underline" target="_blank" rel="noopener noreferrer" href="/terms">Terms</a> · <a className="underline" target="_blank" rel="noopener noreferrer" href="/refunds">Refunds and cancellations</a></p>
+                  <Button type="submit"
+                    className="mt-4 w-full h-14 px-2 text-base bg-emerald-700 hover:bg-emerald-800 text-white"
                   >
                     Continue to WhatsApp <ArrowRight className="w-5 h-5 ml-2" />
                   </Button>
+                  </form>
                 </DialogContent>
               </Dialog>
               
