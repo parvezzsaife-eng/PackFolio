@@ -12,7 +12,8 @@ import { config } from "@/config";
 export default function HomePage() {
   const ldJson = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": ["Organization", "LocalBusiness"],
+    "logo": "https://packfolio.in/favicon.png",
     "name": config.COMPANY_NAME,
     "description": config.COMPANY_TAGLINE,
     "address": {
