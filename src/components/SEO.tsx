@@ -1,20 +1,21 @@
+import { origin } from "@/data/siteUrls";
 import { Helmet } from "react-helmet-async";
 import { config } from "@/config";
 
 interface SEOProps {
   title?: string;
   description?: string;
-  path?: string;
+  path: string;
   children?: React.ReactNode;
 }
 
 export function SEO({ 
   title = `${config.COMPANY_NAME} | ${config.COMPANY_TAGLINE}`, 
   description = "Premium B2B packaging supplier in Meerut. High-quality corrugated boxes, courier bags, thermal rolls, and bubble mailers for Amazon, Flipkart & Meesho sellers.",
-  path = "",
+  path,
   children 
 }: SEOProps) {
-  const url = `https://packfolio.in${path}`; // Replace with actual domain
+  const url = origin + path;
   
   return (
     <Helmet>

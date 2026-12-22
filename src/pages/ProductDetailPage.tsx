@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useRoute } from "wouter";
+import { productPath } from "@/data/siteUrls";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
 import { getProductById, getProductsByCategory, categories } from "@/data/products";
@@ -62,7 +63,7 @@ function ProductDetails() {
 
   return (
     <Layout>
-      <SEO 
+      <SEO path={productPath(product)}
         title={`${product.name} | PackFolio`} 
         description={product.description} 
       />

@@ -1,5 +1,6 @@
 import { InquiryConsent } from "@/components/PrivacyControls";
 import { useState } from "react";
+import { pages } from "@/data/siteUrls";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
 import { config } from "@/config";
@@ -55,7 +56,7 @@ export default function BulkInquiryPage() {
 
   return (
     <Layout>
-      <SEO
+      <SEO path={pages.bulk}
         title="Bulk Inquiry | PackFolio - B2B Packaging Supplier Meerut"
         description="Get the best bulk pricing on courier bags, boxes, tapes and more. Submit your bulk inquiry and we'll respond within 2 hours on WhatsApp."
       />

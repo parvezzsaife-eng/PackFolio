@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { pages } from "@/data/siteUrls";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
 import { config } from "@/config";
@@ -9,7 +10,7 @@ import { ShieldCheck, Truck, Zap, MapPin, Phone, Mail, Package, Award, Users, St
 export default function AboutPage() {
   return (
     <Layout>
-      <SEO
+      <SEO path={pages.about}
         title="About Us | PackFolio - Packaging Supplier in Meerut"
         description="Learn about PackFolio — authorized vendor of Euphoria Packaging Pvt. Ltd., based in Meerut, UP. Supplying B2B packaging to Amazon, Flipkart & Meesho sellers across India."
       />

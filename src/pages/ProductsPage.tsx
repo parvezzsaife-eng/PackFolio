@@ -1,6 +1,7 @@
 import { MarketplaceBags } from "@/components/MarketplaceBags";
 import { useState, useMemo } from "react";
 import { Link, useRoute, useSearch, useLocation } from "wouter";
+import { categoryPath, pages } from "@/data/siteUrls";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
 import { catalogue as products, categories } from "@/data/products";
@@ -196,7 +197,7 @@ export default function ProductsPage() {
 
   return (
     <Layout>
-      <SEO title={pageTitle} />
+      <SEO path={activeCategory ? categoryPath(activeCategory.id) : pages.products} title={pageTitle} />
       
       <div className="bg-secondary/30 border-b border-border/50 py-8 lg:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

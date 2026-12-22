@@ -1,5 +1,6 @@
 import { InquiryConsent } from "@/components/PrivacyControls";
 import { useState } from "react";
+import { pages } from "@/data/siteUrls";
 import { SEO } from "@/components/SEO";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -91,7 +92,7 @@ export default function CustomPackagingPage() {
 
   return (
     <Layout>
-      <SEO
+      <SEO path={pages.custom}
         title="Custom Branded Packaging Meerut | Logo Printed Bags & Boxes"
         description="Elevate your brand with custom printed courier bags, corrugated boxes, and logo tapes. High-quality B2B packaging solutions from Meerut. No MOQ for custom quotes."
       />

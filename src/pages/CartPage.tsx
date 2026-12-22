@@ -39,7 +39,7 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <Layout>
-        <SEO title="Your Cart | PackFolio" />
+        <SEO path="/cart" title="Your Cart | PackFolio" />
         <div className="max-w-3xl mx-auto px-4 py-24 text-center">
           <div className="w-24 h-24 bg-secondary rounded-full flex items-center justify-center mx-auto mb-6 text-primary">
             <ShoppingBag className="w-10 h-10" />
@@ -58,7 +58,7 @@ export default function CartPage() {
 
   return (
     <Layout>
-      <SEO title="Your Cart | PackFolio" />
+      <SEO path="/cart" title="Your Cart | PackFolio" />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-8">Review Order</h1>

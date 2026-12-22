@@ -1,4 +1,5 @@
 import { Layout } from "@/components/Layout";
+import { pages } from "@/data/siteUrls";
 import { SEO } from "@/components/SEO";
 import { CartPreference } from "@/components/PrivacyControls";
 import { config } from "@/config";
@@ -7,7 +8,7 @@ type Policy = { path: string; title: string; sections: [string, string][] };
 
 export const policies: Policy[] = [
   {
-    path: "/privacy", title: "Privacy Policy",
+    path: pages.privacy, title: "Privacy Policy",
     sections: [
       ["What you share", "You can browse without an account. Quote requests can include products, sizes, quantities, delivery city, name, business and notes. Leave out payment details, identity documents and confidential information."],
       ["How WhatsApp works", "We put your request into a WhatsApp link on this device. Opening it passes the draft to WhatsApp before you send it. The link may appear in browser history. PackFolio receives your message and WhatsApp contact details when you press Send. WhatsApp applies its own privacy terms. You can also contact us by phone or email."],
@@ -16,7 +17,7 @@ export const policies: Policy[] = [
     ]
   },
   {
-    path: "/cookies", title: "Cookie Policy & Storage Settings",
+    path: pages.cookies, title: "Cookie Policy & Storage Settings",
     sections: [
       ["Essential storage", "The storefront keeps your cart in this tab by default using session storage. It stores product identifiers, sizes and quantities. Clearing the cart removes these items. If your browser blocks storage, the cart may last only until you refresh."],
       ["Optional storage", "Remembering your cart uses local storage until you switch it off or clear site data. Turning it off removes the saved copy and keeps the current tab’s cart. On your first visit after this update, an older saved cart moves to this tab unless you opt in again. Avoid saving a cart on shared devices."],
@@ -24,7 +25,7 @@ export const policies: Policy[] = [
     ]
   },
   {
-    path: "/terms", title: "Terms & Conditions",
+    path: pages.terms, title: "Terms & Conditions",
     sections: [
       ["Requesting a quote", "PackFolio supplies packaging from Meerut, India. Adding items or opening WhatsApp does not confirm an order or take payment. Check availability, sizes, minimum quantities, taxes, freight, final price and delivery estimates in writing before agreeing to buy."],
       ["Specifications and artwork", "Images, including generated warehouse and packaging illustrations, are examples. Confirm materials, dimensions, print proofs and permitted tolerances before production. Only share artwork you have permission to use."],
@@ -33,7 +34,7 @@ export const policies: Policy[] = [
     ]
   },
   {
-    path: "/refunds", title: "Refunds & Cancellations",
+    path: pages.refunds, title: "Refunds & Cancellations",
     sections: [
       ["Before confirmation", "You can edit or abandon a quote request without a website charge. Ask us to confirm the applicable cancellation window, return costs and refund arrangements in writing before accepting a quote."],
       ["Changing or cancelling an order", "Contact us promptly with the order reference and requested change. For printed items, ask whether artwork has been approved or production has started, as this may affect the available options."],

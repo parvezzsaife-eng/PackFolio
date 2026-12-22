@@ -29,7 +29,8 @@ export const categories: Category[] = [
   { id: "tapes-accessories", name: "Tapes & Accessories", description: "BOPP tapes and dispensers", icon: "Tape" },
 ];
 
-const BASE = import.meta.env.BASE_URL;
+// Vite also loads this module in Node when generating the sitemap.
+const BASE = import.meta.env?.BASE_URL ?? "/";
 
 export const products: Product[] = [
   // Courier Bags
